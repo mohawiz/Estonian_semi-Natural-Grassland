@@ -4,7 +4,7 @@ import { useUI } from '../../app/ui';
 import { MorphPath } from '../../components/motion';
 import { RollingNumber } from '../../components/RollingNumber';
 import { formatDate } from '../../lib/dates';
-import { formatNumber } from '../../lib/units';
+import { formatNumber, kmhToMs } from '../../lib/units';
 import { useMeadow } from '../meadow/conditions';
 import type { DateWindow } from '../weather/WeatherTimeline';
 
@@ -47,8 +47,8 @@ export function DashHero({ title, eyebrow, window }: { title: string; eyebrow: s
           <>
             <div>
               <div className="figure">
-                <RollingNumber value={conditions.windKmh} format={(n) => `${Math.round(n)}`} />
-                <span className="small"> km/h</span>
+                <RollingNumber value={kmhToMs(conditions.windKmh)} format={(n) => `${Math.round(n)}`} />
+                <span className="small"> m/s</span>
               </div>
               <div className="lbl">{t('weather.wind')}</div>
             </div>

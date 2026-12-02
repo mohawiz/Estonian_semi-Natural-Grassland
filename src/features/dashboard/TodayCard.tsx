@@ -7,7 +7,9 @@ import { useApp } from '../../app/store';
 import { Icon } from '../../components/Icon';
 import { formatDate } from '../../lib/dates';
 import type { Parcel } from '../../lib/types';
+import { kmhToMs } from '../../lib/units';
 import { getTodayWeather, type TodayWeather } from '../../services/weather';
+import { nearestGauge, useSeaLevel } from '../../services/seaLevel';
 import { noticeWindows } from '../../pages/Deadlines';
 import type { DateWindow } from '../weather/WeatherTimeline';
 
@@ -29,6 +31,37 @@ function useTodayWeather(parcel: Parcel | undefined) {
     return () => ctl.abort();
   }, [parcel?.lat, parcel?.lon]);
   return state;
+}
+
+/** Coastal plots only: live sea level at the nearest tide gauge. */
+function SeaLevelLine({ parcel }: { parcel: Parcel | undefined }) {
+  const { t, lang } = useApp();
+  const sea = useSeaLevel(parcel);
+  if (sea.status === 'off' || !parcel) return null;
+  let body: React.ReactNode;
+  if (sea.status === 'loading') body = <span className="muted">{t('today.seaLoading')}</span>;
+  else if (sea.status === 'error') body = <span className="muted">{t('today.seaError')}</span>;
+  else {
+    const near = nearestGauge(sea.data.stations, parcel.lat, parcel.lon);
+    if (!near) body = <span className="muted">{t('today.seaNoGauge')}</span>;
+    else {
+      const cm = near.gauge.levelCm;
+      const time = sea.data.observedAt ? new Intl.DateTimeFormat(lang === 'et' ? 'et-EE' : 'en-GB', { hour: '2-digit', minute: '2-digit' }).format(new Date(sea.data.observedAt)) : '';
+      body = (
+        <>
+          <strong>{t('today.seaLevel', { cm: `${cm > 0 ? '+' : cm < 0 ? '−' : ''}${Math.abs(cm)}` })}</strong>{' '}
+          {t(cm > 0 ? 'today.seaAbove' : cm < 0 ? 'today.seaBelow' : 'today.seaNormal')}
+          <br />
+          <span className="muted small">{t('today.seaGauge', { gauge: near.gauge.name, km: Math.round(near.km), time })}</span>
+        </>
+      );
+    }
+  }
+  return (
+    <p className="today-line today-sea" title={t('today.seaHelp')}>
+      <Icon name="wave" size={16} /> {body}
+    </p>
+  );
 }
 
 export function TodayCard({ parcel, season, today }: { parcel: Parcel | undefined; season: DateWindow; today: string }) {
@@ -83,12 +116,13 @@ export function TodayCard({ parcel, season, today }: { parcel: Parcel | undefine
                 {w.windKmh !== null && (
                   <>
                     <br />
-                    {t('today.wind', { kmh: Math.round(w.windKmh) })}
+                    {t('today.wind', { ms: Math.round(kmhToMs(w.windKmh)) })}
                   </>
                 )}
               </p>
             </>
           )}
+          <SeaLevelLine parcel={parcel} />
         </article>
 
         <article className={`today-tile status-${next ? next.status : 'done'}`}>

@@ -26,3 +26,8 @@ export function formatArea(ha: number, lang: string): string {
 export function formatNumber(n: number, lang: string, digits = 1): string {
   return fmt(n, lang, digits);
 }
+
+/** Wind is fetched and stored in km/h; Estonian forecasts and farmers use metres per second. */
+export function kmhToMs(kmh: number): number {
+  return kmh / 3.6;
+}

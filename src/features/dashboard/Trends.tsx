@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { useApp } from '../../app/store';
 import { addDays, formatDate } from '../../lib/dates';
-import { formatNumber } from '../../lib/units';
+import { formatNumber, kmhToMs } from '../../lib/units';
 import type { WeatherSeries } from '../../services/weather';
 import type { DateWindow } from '../weather/WeatherTimeline';
 import { weekStart } from './Heatmap';
@@ -16,7 +16,7 @@ const METRIC: Record<Metric, { color: string; unit: string; agg: 'sum' | 'mean';
   rain: { color: 'var(--rain)', unit: 'mm', agg: 'sum', pick: (d) => d.precipitationMm },
   temp: { color: 'var(--heat)', unit: '°C', agg: 'mean', pick: (d) => d.tMaxC },
   soil: { color: 'var(--soil)', unit: 'm³/m³', agg: 'mean', pick: (d) => (d.soilMoisture && d.soilMoisture > 0 ? d.soilMoisture : null) },
-  wind: { color: 'var(--seaglass)', unit: 'km/h', agg: 'mean', pick: (d) => d.windMaxKmh },
+  wind: { color: 'var(--seaglass)', unit: 'm/s', agg: 'mean', pick: (d) => (d.windMaxKmh == null ? null : kmhToMs(d.windMaxKmh)) },
 };
 
 export function Trends({ series, window, hoverWeek, onHoverWeek }: { series: WeatherSeries; window: DateWindow | null; hoverWeek: string | null; onHoverWeek: (w: string | null) => void }) {

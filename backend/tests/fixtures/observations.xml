@@ -1,0 +1,108 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<observations timestamp="1796228950">
+  <station>
+    <name>Kuressaare linn</name>
+    <wmocode />
+    <longitude>22.48944444411111</longitude>
+    <latitude>58.26416666666667</latitude>
+    <phenomenon />
+    <visibility />
+    <precipitations />
+    <airpressure />
+    <relativehumidity>95</relativehumidity>
+    <airtemperature>6.4</airtemperature>
+    <winddirection />
+    <windspeed />
+    <windspeedmax />
+    <waterlevel />
+    <waterlevel_eh2000 />
+    <watertemperature />
+    <uvindex />
+    <sunshineduration />
+    <globalradiation />
+  </station>
+  <station>
+    <name>Virtsu</name>
+    <wmocode>26128</wmocode>
+    <longitude>23.51355555534363</longitude>
+    <latitude>58.572674999100215</latitude>
+    <phenomenon>Moderate rain</phenomenon>
+    <visibility>8</visibility>
+    <precipitations>1.2</precipitations>
+    <airpressure>1019.3</airpressure>
+    <relativehumidity>96.4</relativehumidity>
+    <airtemperature>5.2</airtemperature>
+    <winddirection>207</winddirection>
+    <windspeed>4.7</windspeed>
+    <windspeedmax>8.5</windspeedmax>
+    <waterlevel />
+    <waterlevel_eh2000>41</waterlevel_eh2000>
+    <watertemperature>3.5</watertemperature>
+    <uvindex />
+    <sunshineduration />
+    <globalradiation />
+  </station>
+  <station>
+    <name>Pärnu</name>
+    <wmocode>41803</wmocode>
+    <longitude>24.485197221899487</longitude>
+    <latitude>58.38456666634923</latitude>
+    <phenomenon>Overcast</phenomenon>
+    <visibility>7</visibility>
+    <precipitations>0</precipitations>
+    <airpressure>1020.7</airpressure>
+    <relativehumidity>93.4</relativehumidity>
+    <airtemperature>3.9</airtemperature>
+    <winddirection>170</winddirection>
+    <windspeed>7.1</windspeed>
+    <windspeedmax>10.7</windspeedmax>
+    <waterlevel />
+    <waterlevel_eh2000>49</waterlevel_eh2000>
+    <watertemperature>1.1</watertemperature>
+    <uvindex>0</uvindex>
+    <sunshineduration>0</sunshineduration>
+    <globalradiation>-1.827</globalradiation>
+  </station>
+  <station>
+    <name>Pirita</name>
+    <wmocode>86094</wmocode>
+    <longitude>24.820755554963064</longitude>
+    <latitude>59.46884166597881</latitude>
+    <phenomenon />
+    <visibility />
+    <precipitations />
+    <airpressure />
+    <relativehumidity />
+    <airtemperature>6</airtemperature>
+    <winddirection>210</winddirection>
+    <windspeed>7.6</windspeed>
+    <windspeedmax>10.4</windspeedmax>
+    <waterlevel />
+    <waterlevel_eh2000 />
+    <watertemperature>3.6</watertemperature>
+    <uvindex />
+    <sunshineduration />
+    <globalradiation />
+  </station>
+  <station>
+    <name>Tartu</name>
+    <wmocode>41025</wmocode>
+    <longitude>26.72618083251408</longitude>
+    <latitude>58.380021943379354</latitude>
+    <phenomenon />
+    <visibility />
+    <precipitations />
+    <airpressure />
+    <relativehumidity />
+    <airtemperature>2.2</airtemperature>
+    <winddirection />
+    <windspeed />
+    <windspeedmax />
+    <waterlevel>85</waterlevel>
+    <waterlevel_eh2000 />
+    <watertemperature>0.4</watertemperature>
+    <uvindex />
+    <sunshineduration />
+    <globalradiation />
+  </station>
+</observations>

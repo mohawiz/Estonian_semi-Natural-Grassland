@@ -257,6 +257,12 @@ const ICONS: Record<string, ReactNode> = {
       {S('M5.6 10.6h12.8v9.6H5.6zM8.4 10.6V7.8a3.6 3.6 0 0 1 7.2 0v2.8M12 14.2v2.4')}
     </>
   ),
+  wave: (
+    <>
+      {A('M3 14c3-2.4 6-2.4 9 0s6 2.4 9 0v6H3z')}
+      {S('M3 9.5c3-2.4 6-2.4 9 0s6 2.4 9 0M3 14c3-2.4 6-2.4 9 0s6 2.4 9 0M3 18.5c3-2.4 6-2.4 9 0s6 2.4 9 0')}
+    </>
+  ),
 };
 
 export type IconName = keyof typeof ICONS;

@@ -6,7 +6,7 @@ import { motion } from 'motion/react';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../../app/store';
 import { formatDate } from '../../lib/dates';
-import { formatNumber } from '../../lib/units';
+import { formatNumber, kmhToMs } from '../../lib/units';
 import { HEAVY_DAY_MM, type WeatherDay } from '../../services/weather';
 
 export interface DateWindow {
@@ -261,7 +261,7 @@ export function WeatherTimeline({ days, band, height = 260, staticMode, brush, o
           {hd.windMaxKmh != null && (
             <>
               <br />
-              {t('weather.wind')}: {Math.round(hd.windMaxKmh)} km/h
+              {t('weather.wind')}: {Math.round(kmhToMs(hd.windMaxKmh))} m/s
             </>
           )}
         </div>

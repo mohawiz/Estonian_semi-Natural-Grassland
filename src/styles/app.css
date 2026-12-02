@@ -3665,3 +3665,15 @@ html.map-full-open .ask-fab {
     font-size: 0.8rem;
   }
 }
+
+/* ---------- sea level on coastal plots (feedback from a meadow manager, Dec 2026) ---------- */
+.today-sea {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+.today-sea .icon,
+.today-sea svg {
+  vertical-align: -3px;
+  color: var(--seaglass);
+}

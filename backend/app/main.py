@@ -1,5 +1,6 @@
 """HTTP API. POST /api/ask streams Server-Sent Events: `token` (text pieces), then
-`done` (kind, text, citations) or `error` (code, message). GET /api/health reports readiness."""
+`done` (kind, text, citations) or `error` (code, message). GET /api/health reports readiness.
+GET /api/sea-level gives live readings from Estonia's coastal tide gauges."""
 import asyncio
 import json
 import logging
@@ -9,7 +10,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from sse_starlette.sse import EventSourceResponse
@@ -20,6 +21,7 @@ from .corpus import load_corpus
 from .llm import LLM, GroqLLM
 from .rag import RagService, Turn
 from .retrieval import Retriever
+from .sea_level import SeaLevelError, SeaLevelService
 
 log = logging.getLogger('grassland')
 
@@ -126,6 +128,8 @@ def create_app(settings: Settings | None = None, retriever: Retriever | None = N
     app = FastAPI(title='Grassland Assistant API', lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=s.origins, allow_methods=['GET', 'POST'], allow_headers=['Content-Type'])
     limiter = RateLimiter(s.rate_limit)
+    sea_level = SeaLevelService()
+    app.state.sea_level = sea_level
 
     @app.get('/api/health')
     async def health():
@@ -142,6 +146,16 @@ def create_app(settings: Settings | None = None, retriever: Retriever | None = N
     async def library_status():
         """Which official sources changed since the library was last reviewed (null until the first check)."""
         return state['sources'] or {'checkedAt': None, 'documents': {}}
+
+    @app.get('/api/sea-level')
+    async def sea_level_now(response: Response):
+        """Live sea level at the coastal gauges; independent of the AI, so it works while that warms up."""
+        try:
+            data = await app.state.sea_level.get()
+        except SeaLevelError as e:
+            raise HTTPException(503, str(e)) from e
+        response.headers['Cache-Control'] = 'public, max-age=300'
+        return data
 
     @app.post('/api/ask')
     async def ask(body: AskRequest, request: Request):
