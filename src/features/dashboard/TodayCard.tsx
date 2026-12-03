@@ -1,37 +1,20 @@
 // The first thing on the dashboard: three plain facts for today, each with a
 // status colour that means the same on every page (green done, amber coming up,
 // red needs action now).
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../../app/store';
 import { Icon } from '../../components/Icon';
 import { formatDate } from '../../lib/dates';
 import type { Parcel } from '../../lib/types';
 import { kmhToMs } from '../../lib/units';
-import { getTodayWeather, type TodayWeather } from '../../services/weather';
-import { nearestGauge, useSeaLevel } from '../../services/seaLevel';
+import { useTodayWeather } from '../weather/useTodayWeather';
+import { nearestGauge, signedCm, useSeaLevel } from '../../services/seaLevel';
 import { noticeWindows } from '../../pages/Deadlines';
 import type { DateWindow } from '../weather/WeatherTimeline';
 
 export type Status = 'done' | 'soon' | 'late';
 
 const deg = (v: number | null) => (v === null ? '—' : `${Math.round(v)}°`);
-
-function useTodayWeather(parcel: Parcel | undefined) {
-  const [state, setState] = useState<{ status: 'loading' | 'ready' | 'error'; data?: TodayWeather }>({ status: 'loading' });
-  useEffect(() => {
-    if (!parcel) return;
-    const ctl = new AbortController();
-    setState({ status: 'loading' });
-    getTodayWeather(parcel.lat, parcel.lon, ctl.signal)
-      .then((data) => setState({ status: 'ready', data }))
-      .catch((e) => {
-        if ((e as Error).name !== 'AbortError') setState({ status: 'error' });
-      });
-    return () => ctl.abort();
-  }, [parcel?.lat, parcel?.lon]);
-  return state;
-}
 
 /** Coastal plots only: live sea level at the nearest tide gauge. */
 function SeaLevelLine({ parcel }: { parcel: Parcel | undefined }) {
@@ -49,10 +32,14 @@ function SeaLevelLine({ parcel }: { parcel: Parcel | undefined }) {
       const time = sea.data.observedAt ? new Intl.DateTimeFormat(lang === 'et' ? 'et-EE' : 'en-GB', { hour: '2-digit', minute: '2-digit' }).format(new Date(sea.data.observedAt)) : '';
       body = (
         <>
-          <strong>{t('today.seaLevel', { cm: `${cm > 0 ? '+' : cm < 0 ? '−' : ''}${Math.abs(cm)}` })}</strong>{' '}
+          <strong>{t('today.seaLevel', { cm: signedCm(cm) })}</strong>{' '}
           {t(cm > 0 ? 'today.seaAbove' : cm < 0 ? 'today.seaBelow' : 'today.seaNormal')}
           <br />
           <span className="muted small">{t('today.seaGauge', { gauge: near.gauge.name, km: Math.round(near.km), time })}</span>
+          <br />
+          <Link className="small" to={`/weather?parcel=${parcel.id}#now`}>
+            {t('today.seaMore')}
+          </Link>
         </>
       );
     }

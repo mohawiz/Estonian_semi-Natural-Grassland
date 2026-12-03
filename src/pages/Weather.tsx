@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useApp } from '../app/store';
 import { Icon } from '../components/Icon';
 import { EmptyState, PageHeader } from '../components/ui';
 import { useMeadowWindow } from '../features/meadow/conditions';
 import { useWeather } from '../features/weather/useWeather';
+import { NowPanel } from '../features/weather/NowPanel';
 import { WeatherPanel } from '../features/weather/WeatherPanel';
 import { addDays, todayISO } from '../lib/dates';
 
@@ -20,6 +21,11 @@ export function WeatherPage() {
   const parcel = data.parcels.find((p) => p.id === query?.id);
   const { state, baseline, retry } = useWeather(parcel?.lat, parcel?.lon, query?.start ?? '', query?.end ?? '', !!parcel);
   useMeadowWindow(state.status === 'ready' ? state.series.days : null);
+  const nowParcel = data.parcels.find((p) => p.id === parcelId);
+  // links from the dashboard ("#now") land on the wind and sea level panel
+  useEffect(() => {
+    if (window.location.hash === '#now') setTimeout(() => document.getElementById('now')?.scrollIntoView({ block: 'start' }), 50);
+  }, []);
 
   if (!data.parcels.length)
     return (
@@ -66,6 +72,7 @@ export function WeatherPage() {
           </button>
         </div>
       </form>
+      {nowParcel && <NowPanel parcel={nowParcel} />}
       {query && (
         <section className="panel" aria-labelledby="w-title">
           <h2 id="w-title">

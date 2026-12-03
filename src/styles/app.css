@@ -3677,3 +3677,49 @@ html.map-full-open .ask-fab {
   vertical-align: -3px;
   color: var(--seaglass);
 }
+.today-sea a {
+  font-weight: 600;
+}
+
+/* ---------- Weather page: right now (wind and sea level) ---------- */
+.now-panel {
+  margin-bottom: 16px;
+}
+.now-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.now-tile {
+  padding: 14px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+}
+.now-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.now-head svg {
+  color: var(--seaglass);
+}
+.now-big {
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  line-height: 1.1;
+}
+.now-line {
+  margin: 4px 0 8px;
+  line-height: 1.5;
+}
+.now-list {
+  margin: 0 0 8px;
+  padding-left: 18px;
+}
+@media (max-width: 700px) {
+  .now-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

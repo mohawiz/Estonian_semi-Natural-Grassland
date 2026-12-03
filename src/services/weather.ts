@@ -281,6 +281,10 @@ export interface TodayWeather {
   rainMm: number | null;
   rainChancePct: number | null;
   windKmh: number | null;
+  /** Strongest gust right now, km/h. */
+  gustKmh: number | null;
+  /** Where the wind blows from, degrees (0 = north, 90 = east). */
+  windFromDeg: number | null;
 }
 
 const FORECAST = 'https://api.open-meteo.com/v1/forecast';
@@ -296,6 +300,8 @@ export function parseTodayWeather(json: any): TodayWeather {
     rainMm: first('precipitation_sum'),
     rainChancePct: first('precipitation_probability_max'),
     windKmh: num(json?.current?.wind_speed_10m),
+    gustKmh: num(json?.current?.wind_gusts_10m),
+    windFromDeg: num(json?.current?.wind_direction_10m),
   };
 }
 
@@ -303,7 +309,7 @@ export async function getTodayWeather(lat: number, lon: number, signal?: AbortSi
   const q = new URLSearchParams({
     latitude: lat.toFixed(4),
     longitude: lon.toFixed(4),
-    current: 'temperature_2m,wind_speed_10m',
+    current: 'temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m',
     daily: 'temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max',
     timezone: 'Europe/Tallinn',
     forecast_days: '1',

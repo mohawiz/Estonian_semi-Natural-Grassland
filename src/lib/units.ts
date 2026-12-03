@@ -31,3 +31,11 @@ export function formatNumber(n: number, lang: string, digits = 1): string {
 export function kmhToMs(kmh: number): number {
   return kmh / 3.6;
 }
+
+const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const;
+export type Compass = (typeof COMPASS)[number];
+
+/** Wind direction in degrees (where it blows from) to one of eight compass points. */
+export function compassPoint(deg: number): Compass {
+  return COMPASS[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+}

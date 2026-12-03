@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { uid, useApp } from '../app/store';
 import { Icon } from '../components/Icon';
@@ -117,14 +117,18 @@ export function EntryForm() {
   const confirm = useConfirm();
   const existing = data.entries.find((e) => e.id === id);
   const [parcelId, setParcelId] = useState(existing?.parcelId ?? params.get('parcel') ?? data.parcels[0]?.id ?? '');
-  const [kind, setKind] = useState<EntryKind>(existing?.kind ?? 'mowing');
-  const [date, setDate] = useState(existing?.date ?? todayISO());
-  const [endDate, setEndDate] = useState(existing?.endDate ?? '');
+  // A new entry can be pre-filled from links (e.g. "Add photos" on a proof report).
+  const kindParam = params.get('kind');
+  const [kind, setKind] = useState<EntryKind>(existing?.kind ?? (kindParam === 'missed' || kindParam === 'grazing' || kindParam === 'mowing' ? kindParam : 'mowing'));
+  const [date, setDate] = useState(existing?.date ?? params.get('date') ?? todayISO());
+  const [endDate, setEndDate] = useState(existing?.endDate ?? (params.get('end') && params.get('end') !== params.get('date') ? params.get('end')! : ''));
   const [hayDate, setHayDate] = useState(existing?.hayRemovedDate ?? '');
   const [method, setMethod] = useState(existing?.method ?? '');
   const [animals, setAnimals] = useState(existing?.animals ?? '');
-  const [planned, setPlanned] = useState<'mowing' | 'grazing'>(existing?.plannedAction ?? 'mowing');
-  const [reason, setReason] = useState<MissedReason>(existing?.reason ?? 'too-wet');
+  const [planned, setPlanned] = useState<'mowing' | 'grazing'>(existing?.plannedAction ?? (params.get('action') === 'grazing' ? 'grazing' : 'mowing'));
+  const [reason, setReason] = useState<MissedReason>(existing?.reason ?? (REASONS.includes(params.get('reason') as MissedReason) ? (params.get('reason') as MissedReason) : 'too-wet'));
+  // Only return to pages inside the app.
+  const backTo = params.get('back')?.startsWith('/') && !params.get('back')!.startsWith('//') ? params.get('back')! : null;
   const parcel = data.parcels.find((p) => p.id === parcelId);
   const [affected, setAffected] = useState(existing?.areaHa !== undefined ? String(existing.areaHa) : '');
   const [notes, setNotes] = useState(existing?.notes ?? '');
@@ -133,6 +137,11 @@ export function EntryForm() {
   const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  // "#photos" in the link: bring the photo field into view
+  useEffect(() => {
+    if (window.location.hash === '#photos') document.getElementById('photos')?.scrollIntoView({ block: 'center' });
+  }, []);
 
   if (!data.parcels.length)
     return (
@@ -198,7 +207,7 @@ export function EntryForm() {
     await saveEntry(entry);
     setSaving(false);
     toast(t('log.saved'));
-    navigate('/log');
+    navigate(backTo ?? '/log');
   };
 
   return (
@@ -328,7 +337,7 @@ export function EntryForm() {
           <label htmlFor="e-notes">{t('log.notes')}</label>
           <textarea id="e-notes" value={notes} placeholder={t('log.notesPlaceholder')} onChange={(e) => setNotes(e.target.value)} style={{ minHeight: 90 }} />
         </div>
-        <div className="field">
+        <div className="field" id="photos">
           <span className="label">
             {t('log.photos')} <HelpTip text={t('log.photosHelp')} />
           </span>

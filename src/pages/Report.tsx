@@ -54,7 +54,10 @@ export function ReportPage() {
   const wStart = addDays(start, -14);
   const wEndRaw = addDays(end, 14);
   const wEnd = wEndRaw >= today ? addDays(today, -1) : wEndRaw;
-  const periodOk = start <= end && start < today;
+  // The report needs finished weather days, so the period has to start before today.
+  const orderOk = start <= end;
+  const startsInPast = start < today;
+  const periodOk = orderOk && startsInPast;
   const { state, baseline, retry } = useWeather(parcel?.lat, parcel?.lon, wStart, wEnd, !!parcel && periodOk && step !== 'setup', { start, end });
   const series = state.status === 'ready' ? state.series : null;
   // the meadow behind the page shows the report period's weather
@@ -131,6 +134,13 @@ export function ReportPage() {
 
   const goto = (s: Step) => setParam({ step: s });
   const periodDays = periodOk ? daysInclusive(start, end) : 0;
+  // "Add photos": photos belong to a log entry, so open the missed-work entry for this
+  // period (or start one with the period filled in), then come back to this step.
+  const back = encodeURIComponent(`/report?${new URLSearchParams({ parcel: parcelId, start, end, action: plannedAction, reason, step: 'evidence' })}`);
+  const missedHere = report?.missedEntries[0];
+  const photoLink = missedHere
+    ? `/log/${missedHere.id}?back=${back}#photos`
+    : `/log/new?${new URLSearchParams({ parcel: parcelId, kind: 'missed', date: start, end, action: plannedAction, reason })}&back=${back}#photos`;
 
   return (
     <>
@@ -168,16 +178,28 @@ export function ReportPage() {
                   <label htmlFor="r-start" className="small">
                     {t('weather.from')}
                   </label>
-                  <input id="r-start" type="date" value={start} max={today} onChange={(e) => setParam({ start: e.target.value })} />
+                  <input id="r-start" type="date" value={start} max={addDays(today, -1)} onChange={(e) => setParam({ start: e.target.value })} aria-invalid={!startsInPast} aria-describedby="r-period-msg" />
                 </div>
                 <div className="field">
                   <label htmlFor="r-end" className="small">
                     {t('weather.to')}
                   </label>
-                  <input id="r-end" type="date" value={end} min={start} onChange={(e) => setParam({ end: e.target.value })} aria-invalid={!periodOk} />
+                  <input id="r-end" type="date" value={end} min={start} onChange={(e) => setParam({ end: e.target.value })} aria-invalid={!orderOk} aria-describedby="r-period-msg" />
                 </div>
               </div>
-              {!periodOk ? <span className="error-text">{t('log.endBeforeStart')}</span> : <span className="hint">{t('log.days', { n: periodDays })}</span>}
+              {!orderOk ? (
+                <span id="r-period-msg" className="error-text">
+                  {t('log.endBeforeStart')}
+                </span>
+              ) : !startsInPast ? (
+                <span id="r-period-msg" className="error-text">
+                  {t('report.startsToday', { date: formatDate(addDays(today, 1), lang, { day: 'numeric', month: 'long' }) })}
+                </span>
+              ) : (
+                <span id="r-period-msg" className="hint">
+                  {t('log.days', { n: periodDays })}
+                </span>
+              )}
               <div className="grid grid-2" style={{ marginTop: 6 }}>
                 <div className="field">
                   <label htmlFor="r-action">{t('report.plannedAction')}</label>
@@ -242,7 +264,7 @@ export function ReportPage() {
             ) : (
               <Notice kind="info">
                 {t('report.noPhotos')}{' '}
-                <Link to={`/log/new?parcel=${parcel.id}`}>{t('assistant.suggestPhotos')}</Link>
+                <Link to={photoLink}>{t('assistant.suggestPhotos')}</Link>
               </Notice>
             )}
           </section>

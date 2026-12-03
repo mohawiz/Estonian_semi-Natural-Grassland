@@ -34,13 +34,22 @@ export function distanceKm(aLat: number, aLon: number, bLat: number, bLon: numbe
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
+/** Gauges within MAX_GAUGE_KM of the point, nearest first. */
+export function nearbyGauges(stations: SeaGauge[], lat: number, lon: number, limit = 3): { gauge: SeaGauge; km: number }[] {
+  return stations
+    .map((g) => ({ gauge: g, km: distanceKm(lat, lon, g.lat, g.lon) }))
+    .filter((x) => x.km <= MAX_GAUGE_KM)
+    .sort((a, b) => a.km - b.km)
+    .slice(0, limit);
+}
+
 export function nearestGauge(stations: SeaGauge[], lat: number, lon: number): { gauge: SeaGauge; km: number } | null {
-  let best: { gauge: SeaGauge; km: number } | null = null;
-  for (const g of stations) {
-    const km = distanceKm(lat, lon, g.lat, g.lon);
-    if (!best || km < best.km) best = { gauge: g, km };
-  }
-  return best && best.km <= MAX_GAUGE_KM ? best : null;
+  return nearbyGauges(stations, lat, lon, 1)[0] ?? null;
+}
+
+/** "+41", "−12", "0": sea level with its sign, for display. */
+export function signedCm(cm: number): string {
+  return `${cm > 0 ? '+' : cm < 0 ? '−' : ''}${Math.abs(cm)}`;
 }
 
 export async function fetchSeaLevel(base: string, signal?: AbortSignal): Promise<SeaLevelData | null> {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Parcel } from '../lib/types';
-import { distanceKm, isCoastal, nearestGauge, type SeaGauge } from './seaLevel';
+import { compassPoint } from '../lib/units';
+import { distanceKm, isCoastal, nearbyGauges, nearestGauge, signedCm, type SeaGauge } from './seaLevel';
 
 const gauges: SeaGauge[] = [
   { name: 'Pärnu', lat: 58.38457, lon: 24.4852, levelCm: 49 },
@@ -26,5 +27,15 @@ describe('sea level', () => {
     expect(isCoastal(plot({ pria: { meadowNo: '1', year: 2026, meadowType: 'MN', coastalExtra: true } }))).toBe(true);
     expect(isCoastal(plot({ communityType: 'wooded-meadow' }))).toBe(false);
     expect(isCoastal(undefined)).toBe(false);
+  });
+
+  it('lists nearby gauges nearest first and signs levels', () => {
+    expect(nearbyGauges(gauges, 58.4, 24.4).map((x) => x.gauge.name)).toEqual(['Pärnu', 'Virtsu']);
+    expect(nearbyGauges(gauges, 58.4, 24.4, 1)).toHaveLength(1);
+    expect([signedCm(41), signedCm(-12), signedCm(0)]).toEqual(['+41', '−12', '0']);
+  });
+
+  it('turns wind degrees into compass points', () => {
+    expect([0, 44, 46, 225, 350, -10, 720].map(compassPoint)).toEqual(['N', 'NE', 'NE', 'SW', 'N', 'N', 'N']);
   });
 });
