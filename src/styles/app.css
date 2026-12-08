@@ -3295,6 +3295,28 @@ body {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
+/* Narrow screens: one full-width row of equal segments instead of a wrapping pill. */
+@media (max-width: 560px) {
+  .seg-tabs {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    width: 100%;
+    border-radius: 16px;
+  }
+  /* Four or more options don't fit in one row: use an aligned two-column grid. */
+  .seg-tabs:has(> button:nth-child(4)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .seg-tabs button {
+    padding: 6px 8px;
+    border-radius: 12px;
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
+  }
+}
 
 /* --- plot chips under the maps --- */
 .chip {
